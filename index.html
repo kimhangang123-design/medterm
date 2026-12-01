@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>의학용어 조각 암기</title>
+<meta name="description" content="의학용어를 어근·접두사·접미사 조각으로 쪼개서 외우는 무료 빈칸 암기 페이지. 간호·보건 계열 학생용.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--sub:#5b6676;--line:#dfe3ea;--pri:#1f6feb;--ok:#18794e;--no:#c4320a;--chip:#eef2f8}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ecf2;--sub:#9aa5b5;--line:#2c3441;--pri:#6ea8ff;--ok:#4cc38a;--no:#ff8a65;--chip:#252c38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select,input{font:inherit;color:inherit}
+button,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.cnt{color:var(--sub);font-size:13px;margin-bottom:8px}
+.q{font-size:26px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.d{color:var(--sub);margin:2px 0 14px}
+input[type=text]{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px}
+input[type=text]:focus{outline:none;border-color:var(--pri)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{margin-top:12px;padding:10px 12px;background:var(--chip);border-radius:8px;font-size:15px}
+.res{font-weight:700;margin:14px 0 6px}
+.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.ans{font-size:20px;font-weight:700}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.parts span{background:var(--chip);border-radius:6px;padding:3px 8px;font-size:14px}
+.rel{color:var(--sub);font-size:14px;margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+td:first-child{white-space:nowrap;font-weight:600}
+td:nth-child(2){white-space:nowrap;padding-right:10px}
+footer{color:var(--sub);font-size:12px;margin-top:24px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>의학용어 조각 암기</h1>
+<p class="sub">긴 의학용어를 조각(어근·접두사·접미사)으로 쪼개서 외워요. 조각 몇 개만 알면 처음 보는 단어도 풀립니다.</p>
+<div class="bar">
+  <button id="bEn">뜻 → 영어</button>
+  <button id="bKo">영어 → 뜻</button>
+  <select id="sCh" aria-label="범위"></select>
+  <button id="bWrong">틀린 것만</button>
+  <button id="bDict">조각 사전</button>
+</div>
+<div class="card" id="quiz">
+  <div class="cnt" id="cnt"></div>
+  <div class="q" id="q"></div>
+  <div class="d" id="d"></div>
+  <input type="text" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="row" id="rowA">
+    <button class="pri" id="bOk">확인</button>
+    <button id="bHint">힌트</button>
+    <button id="bShow">모르겠어요</button>
+  </div>
+  <div class="hint" id="hint" hidden></div>
+  <div id="back" hidden>
+    <div class="res" id="res"></div>
+    <div class="ans" id="ans"></div>
+    <div class="d" id="ad"></div>
+    <div class="parts" id="parts"></div>
+    <div id="rel"></div>
+    <div class="row">
+      <button class="pri" id="bNext">다음</button>
+      <button id="bSay">발음 듣기</button>
+    </div>
+  </div>
+</div>
+<div class="card" id="done" hidden>
+  <div class="q" id="doneT"></div>
+  <p class="d" id="doneD"></p>
+  <div class="row"><button class="pri" id="bAgain">다시 풀기</button><button id="bReset">기록 지우기</button></div>
+</div>
+<div class="card" id="dict" hidden>
+  <table id="dictT"></table>
+</div>
+<footer>학습 보조용입니다. 한글 용어는 학교·교재마다 표기가 다를 수 있어요(예: 담낭 / 쓸개). 기록은 이 기기의 브라우저에만 저장됩니다.</footer>
+</main>
+<script>
+const RAW=`#소화기
+gastritis|위염|위 점막의 염증|gastr/o=위;-itis=염증
+gastrectomy|위절제술|위를 잘라내는 수술|gastr/o=위;-ectomy=절제
+gastroscopy|위내시경검사,위내시경|위 안을 들여다보는 검사|gastr/o=위;-scopy=보는 검사
+hepatitis|간염|간의 염증|hepat/o=간;-itis=염증
+hepatomegaly|간비대,간종대|간이 커진 상태|hepat/o=간;-megaly=비대
+cholecystitis|담낭염,쓸개염|담낭의 염증|cholecyst/o=담낭;-itis=염증
+cholecystectomy|담낭절제술,쓸개절제술|담낭을 떼어내는 수술|cholecyst/o=담낭;-ectomy=절제
+cholelithiasis|담석증|담낭이나 담관에 돌이 생긴 상태|chol/e=담즙;lith/o=돌;-iasis=병적 상태
+colitis|결장염,대장염|결장의 염증|col/o=결장;-itis=염증
+colostomy|결장창냄술,결장루술,결장조루술,장루술|결장을 배 밖으로 열어 구멍을 내는 수술|col/o=결장;-stomy=구멍 내기
+colonoscopy|결장내시경검사,대장내시경검사,대장내시경|결장 안을 들여다보는 검사|colon/o=결장;-scopy=보는 검사
+appendicitis|충수염,막창자꼬리염,맹장염|충수의 염증|appendic/o=충수;-itis=염증
+appendectomy|충수절제술,막창자꼬리절제술|충수를 떼어내는 수술|append/o=충수;-ectomy=절제
+pancreatitis|췌장염,이자염|췌장의 염증|pancreat/o=췌장;-itis=염증
+stomatitis|구내염,입안염|입안 점막의 염증|stomat/o=입;-itis=염증
+dysphagia|삼킴곤란,연하곤란|음식을 삼키기 어려운 상태|dys-=곤란·이상;-phagia=삼킴
+#심혈관
+tachycardia|빈맥,빠른맥|심장이 정상보다 빠르게 뛰는 상태|tachy-=빠른;card/o=심장;-ia=상태
+bradycardia|서맥,느린맥|심장이 정상보다 느리게 뛰는 상태|brady-=느린;card/o=심장;-ia=상태
+cardiomegaly|심장비대|심장이 커진 상태|cardi/o=심장;-megaly=비대
+cardiomyopathy|심근병증,심장근육병증|심장 근육 자체의 병|cardi/o=심장;my/o=근육;-pathy=병
+myocarditis|심근염,심장근육염|심장 근육의 염증|my/o=근육;card/o=심장;-itis=염증
+endocarditis|심내막염,심장내막염|심장 안쪽 막의 염증|endo-=안;card/o=심장;-itis=염증
+pericarditis|심낭염,심장막염,심막염|심장을 둘러싼 막의 염증|peri-=주위;card/o=심장;-itis=염증
+electrocardiogram|심전도|심장의 전기 활동을 기록한 것|electr/o=전기;cardi/o=심장;-gram=기록
+angioplasty|혈관성형술|좁아진 혈관을 넓히는 시술|angi/o=혈관;-plasty=성형
+arteriosclerosis|동맥경화증,동맥경화|동맥 벽이 두꺼워지고 굳는 상태|arteri/o=동맥;-sclerosis=굳어짐
+phlebitis|정맥염|정맥의 염증|phleb/o=정맥;-itis=염증
+thrombosis|혈전증|혈관 안에 피떡이 생긴 상태|thromb/o=혈전;-osis=상태
+hypertension|고혈압|혈압이 정상보다 높은 상태|hyper-=높은·과다;tension=압력
+hypotension|저혈압|혈압이 정상보다 낮은 상태|hypo-=낮은·부족;tension=압력
+#호흡기
+bronchitis|기관지염|기관지의 염증|bronch/o=기관지;-itis=염증
+bronchoscopy|기관지내시경검사,기관지경검사,기관지내시경|기관지 안을 들여다보는 검사|bronch/o=기관지;-scopy=보는 검사
+pneumonia|폐렴|폐의 염증|pneumon/o=폐;-ia=상태
+pneumothorax|기흉,공기가슴증|가슴막 안에 공기가 찬 상태|pneum/o=공기;thorax=가슴
+dyspnea|호흡곤란|숨쉬기 힘든 상태|dys-=곤란·이상;-pnea=호흡
+apnea|무호흡|숨이 멈춘 상태|a-=없음;-pnea=호흡
+tachypnea|빠른호흡,빈호흡|호흡이 정상보다 빠른 상태|tachy-=빠른;-pnea=호흡
+tracheostomy|기관절개술,기관창냄술|기관에 구멍을 내어 숨길을 만드는 수술|trache/o=기관;-stomy=구멍 내기
+rhinitis|비염,코염|코 점막의 염증|rhin/o=코;-itis=염증
+laryngitis|후두염|후두의 염증|laryng/o=후두;-itis=염증
+hemoptysis|객혈,각혈|기침할 때 피가 나오는 것|hem/o=피;-ptysis=뱉음
+thoracentesis|가슴천자,흉강천자,흉곽천자|가슴막 안에 바늘을 넣어 액체를 뽑는 시술|thorac/o=가슴;-centesis=찔러서 뽑기
+#비뇨·생식
+nephritis|신장염,콩팥염|신장의 염증|nephr/o=신장;-itis=염증
+nephrectomy|신장절제술,콩팥절제술|신장을 떼어내는 수술|nephr/o=신장;-ectomy=절제
+nephrolithiasis|신장결석증,콩팥돌증,신결석증|신장에 돌이 생긴 상태|nephr/o=신장;lith/o=돌;-iasis=병적 상태
+cystitis|방광염|방광의 염증|cyst/o=방광;-itis=염증
+cystoscopy|방광내시경검사,방광경검사,방광내시경|방광 안을 들여다보는 검사|cyst/o=방광;-scopy=보는 검사
+hematuria|혈뇨|소변에 피가 섞여 나오는 것|hemat/o=피;-uria=소변
+dysuria|배뇨곤란,배뇨통|소변볼 때 아프거나 힘든 상태|dys-=곤란·이상;-uria=소변
+polyuria|다뇨,다뇨증|소변량이 지나치게 많은 상태|poly-=많은;-uria=소변
+oliguria|핍뇨,소변감소,소변감소증|소변량이 지나치게 적은 상태|olig/o=적은;-uria=소변
+anuria|무뇨,무뇨증|소변이 거의 나오지 않는 상태|an-=없음;-uria=소변
+hysterectomy|자궁절제술|자궁을 떼어내는 수술|hyster/o=자궁;-ectomy=절제
+mastectomy|유방절제술|유방을 잘라내는 수술|mast/o=유방;-ectomy=절제
+#신경
+encephalitis|뇌염|뇌의 염증|encephal/o=뇌;-itis=염증
+meningitis|수막염,뇌막염,뇌수막염|뇌와 척수를 싸는 막의 염증|mening/o=수막;-itis=염증
+neuralgia|신경통|신경을 따라 생기는 통증|neur/o=신경;-algia=통증
+cephalalgia|두통|머리가 아픈 것|cephal/o=머리;-algia=통증
+hemiplegia|편마비,반신마비|몸의 한쪽이 마비된 상태|hemi-=절반;-plegia=마비
+quadriplegia|사지마비|팔다리가 모두 마비된 상태|quadri-=넷;-plegia=마비
+aphasia|실어증,언어상실증|말을 하거나 이해하지 못하게 된 상태|a-=없음;-phasia=말
+craniotomy|개두술,머리뼈절개술,두개절개술|머리뼈를 여는 수술|crani/o=머리뼈;-tomy=절개
+#근골격
+arthritis|관절염|관절의 염증|arthr/o=관절;-itis=염증
+arthralgia|관절통|관절이 아픈 것|arthr/o=관절;-algia=통증
+arthroscopy|관절경검사,관절내시경검사,관절내시경|관절 안을 들여다보는 검사|arthr/o=관절;-scopy=보는 검사
+osteoporosis|골다공증,뼈엉성증|뼈에 구멍이 많아져 약해진 상태|oste/o=뼈;-porosis=구멍이 많아짐
+osteomyelitis|골수염,뼈속질염|뼈와 골수의 염증|oste/o=뼈;myel/o=골수;-itis=염증
+myalgia|근육통|근육이 아픈 것|my/o=근육;-algia=통증
+#혈액·내분비·피부
+anemia|빈혈|혈액의 적혈구나 혈색소가 부족한 상태|an-=없음;-emia=혈액 상태
+leukemia|백혈병|백혈구가 비정상적으로 늘어나는 혈액암|leuk/o=흰;-emia=혈액 상태
+leukocyte|백혈구|몸을 지키는 흰 혈액세포|leuk/o=흰;-cyte=세포
+erythrocyte|적혈구|산소를 나르는 붉은 혈액세포|erythr/o=붉은;-cyte=세포
+leukocytosis|백혈구증가증,백혈구증가|백혈구 수가 늘어난 상태|leuk/o=흰;cyt/o=세포;-osis=상태
+thrombocytopenia|혈소판감소증,혈소판감소|혈소판 수가 부족한 상태|thromb/o=혈전;cyt/o=세포;-penia=부족
+hyperglycemia|고혈당,고혈당증|혈액 속 당이 높은 상태|hyper-=높은·과다;glyc/o=당;-emia=혈액 상태
+hypoglycemia|저혈당,저혈당증|혈액 속 당이 낮은 상태|hypo-=낮은·부족;glyc/o=당;-emia=혈액 상태
+thyroidectomy|갑상샘절제술,갑상선절제술|갑상샘을 떼어내는 수술|thyroid/o=갑상샘;-ectomy=절제
+hematoma|혈종|피가 고여 덩어리진 것|hemat/o=피;-oma=덩이·종양
+lipoma|지방종|지방 조직으로 된 양성 덩이|lip/o=지방;-oma=덩이·종양
+dermatitis|피부염|피부의 염증|dermat/o=피부;-itis=염증
+cyanosis|청색증|산소 부족으로 피부가 푸르게 보이는 상태|cyan/o=푸른;-osis=상태`;
+
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().replace(/[\s\-·.,()]/g,'');
+const T=[],CH=[];let ch='';
+RAW.split('\n').forEach(l=>{
+  if(l[0]==='#'){ch=l.slice(1);CH.push(ch);return}
+  const [en,ko,d,p]=l.split('|');
+  T.push({en,ko:ko.split(','),d,ch,parts:p.split(';').map(x=>x.split('='))});
+});
+const LS='medterm-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let dir='en',scope='all',onlyWrong=false,queue=[],pos=0,hintLv=0,answered=false,right=0;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+  queue=shuffle(T.filter(t=>(scope==='all'||t.ch===scope)&&(!onlyWrong||st[dir+':'+t.en]==='w')));
+  pos=0;right=0;
+  $('bEn').className=dir==='en'?'on':'';$('bKo').className=dir==='ko'?'on':'';
+  $('bWrong').className=onlyWrong?'on':'';
+  $('dict').hidden=true;$('bDict').className='';
+  show();
+}
+function show(){
+  if(pos>=queue.length){
+    $('quiz').hidden=true;$('done').hidden=false;
+    if(!queue.length){$('doneT').textContent=onlyWrong?'틀린 단어가 없어요':'단어가 없어요';$('doneD').textContent=onlyWrong?'이 범위에서 다시 볼 단어가 남아 있지 않아요.':''}
+    else{$('doneT').textContent=queue.length+'개 중 '+right+'개 맞음';$('doneD').textContent=right===queue.length?'전부 맞았어요.':'‘틀린 것만’을 켜면 틀린 단어만 다시 풀 수 있어요.'}
+    return;
+  }
+  $('quiz').hidden=false;$('done').hidden=true;
+  const t=queue[pos];hintLv=0;answered=false;
+  $('cnt').textContent=(pos+1)+' / '+queue.length+' · '+t.ch;
+  $('q').textContent=dir==='en'?t.ko[0]:t.en;
+  $('d').textContent=dir==='en'?t.d:'';
+  $('inp').value='';$('inp').disabled=false;
+  $('inp').placeholder=dir==='en'?'영어로 쓰기':'한글 뜻 쓰기';
+  $('inp').lang=dir==='en'?'en':'ko';
+  $('hint').hidden=true;$('back').hidden=true;$('rowA').hidden=false;
+  $('inp').focus();
+}
+function hint(){
+  const t=queue[pos];if(answered)return;
+  hintLv=Math.min(hintLv+1,2);
+  let h=dir==='en'?'조각 뜻: '+t.parts.map(p=>p[1]).join(' + '):'조각: '+t.parts.map(p=>p[0]+'('+p[1]+')').join(' + ');
+  if(hintLv>1){const a=dir==='en'?t.en:t.ko[0];h+=' · 첫 글자 '+a[0]+', '+a.length+'글자'}
+  $('hint').textContent=h;$('hint').hidden=false;$('inp').focus();
+}
+function finish(ok,gaveUp){
+  const t=queue[pos];answered=true;
+  const clean=ok&&hintLv<2&&!gaveUp;
+  st[dir+':'+t.en]=clean?'r':'w';save();if(clean)right++;
+  $('res').className='res '+(ok?'ok':'no');
+  $('res').textContent=ok?(clean?'맞았어요':'맞았어요 (힌트를 써서 다시 볼 단어로 남겨요)'):(gaveUp?'정답':'아쉬워요');
+  $('ans').textContent=t.en+' — '+t.ko.join(' / ');
+  $('ad').textContent=t.d;
+  $('parts').innerHTML='';
+  t.parts.forEach(p=>{const s=document.createElement('span');s.textContent=p[0]+' '+p[1];$('parts').appendChild(s)});
+  $('rel').innerHTML='';
+  t.parts.forEach(p=>{
+    const o=T.filter(x=>x!==t&&x.parts.some(y=>y[0]===p[0])).slice(0,4);
+    if(!o.length)return;
+    const e=document.createElement('div');e.className='rel';
+    e.textContent='같은 조각 '+p[0]+' → '+o.map(x=>x.en+'('+x.ko[0]+')').join(', ');
+    $('rel').appendChild(e);
+  });
+  $('inp').disabled=true;$('rowA').hidden=true;$('hint').hidden=true;$('back').hidden=false;
+  $('bNext').focus();
+}
+function check(){
+  if(answered)return;
+  const t=queue[pos],v=norm($('inp').value);if(!v)return;
+  const ok=dir==='en'?v===norm(t.en):t.ko.some(k=>norm(k)===v);
+  finish(ok,false);
+}
+function dictView(){
+  const open=$('dict').hidden;
+  $('dict').hidden=!open;$('bDict').className=open?'on':'';
+  if(!open)return;
+  const m=new Map();
+  T.forEach(t=>t.parts.forEach(p=>{if(!m.has(p[0]))m.set(p[0],{mean:p[1],w:[]});m.get(p[0]).w.push(t.en)}));
+  const tb=$('dictT');tb.innerHTML='';
+  [...m].filter(x=>x[1].w.length>1).sort((a,b)=>b[1].w.length-a[1].w.length).forEach(([k,v])=>{
+    const tr=tb.insertRow();
+    [k,v.mean,v.w.join(', ')].forEach(c=>{tr.insertCell().textContent=c});
+  });
+  $('dict').scrollIntoView({behavior:'smooth'});
+}
+const sel=$('sCh');
+[['all','전체 ('+T.length+')']].concat(CH.map(c=>[c,c+' ('+T.filter(t=>t.ch===c).length+')'])).forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)});
+sel.onchange=()=>{scope=sel.value;start()};
+$('bEn').onclick=()=>{dir='en';start()};
+$('bKo').onclick=()=>{dir='ko';start()};
+$('bWrong').onclick=()=>{onlyWrong=!onlyWrong;start()};
+$('bDict').onclick=dictView;
+$('bOk').onclick=check;
+$('bHint').onclick=hint;
+$('bShow').onclick=()=>{if(!answered)finish(false,true)};
+$('bNext').onclick=()=>{pos++;show()};
+$('bAgain').onclick=start;
+$('bReset').onclick=()=>{if(confirm('맞고 틀린 기록을 모두 지울까요?')){st={};save();onlyWrong=false;start()}};
+$('bSay').onclick=()=>{try{const u=new SpeechSynthesisUtterance(queue[pos].en);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}});
+start();
+</script>
+</body>
+</html>
